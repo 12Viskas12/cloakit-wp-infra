@@ -1,4 +1,14 @@
-{$DOMAIN} {
+{
+    auto_https off
+}
+
+http://{$DOMAIN} {
     encode gzip
-    reverse_proxy wordpress:80
+    reverse_proxy wordpress:80 {
+        header_up X-Forwarded-Proto https
+    }
+}
+
+http://www.{$DOMAIN} {
+    redir https://{$DOMAIN}{uri} permanent
 }

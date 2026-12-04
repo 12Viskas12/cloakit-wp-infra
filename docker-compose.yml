@@ -32,14 +32,10 @@ services:
     volumes:
       - wp_data:/var/www/html
     networks: [backend]
-    # ports не публикуем: доступ только через прокси
 
   caddy:
     image: caddy:2
     restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
     environment:
       DOMAIN: ${DOMAIN}
     volumes:
@@ -47,6 +43,15 @@ services:
       - caddy_data:/data
       - caddy_config:/config
     depends_on: [wordpress]
+    networks: [backend]
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CF_TUNNEL_TOKEN}
+    depends_on: [caddy]
     networks: [backend]
 
 networks:
