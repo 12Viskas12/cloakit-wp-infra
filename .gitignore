@@ -1,0 +1,7 @@
+.env
+backups/
+*.sql
+*.sql.gz
+*.zip
+*.log
+cloakit/secrets/
