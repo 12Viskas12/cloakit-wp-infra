@@ -1,11 +1,42 @@
 {
     auto_https off
+    servers {
+        trusted_proxies static private_ranges
+        client_ip_headers CF-Connecting-IP
+    }
 }
 
 http://{$DOMAIN} {
     encode gzip
-    reverse_proxy wordpress:80 {
-        header_up X-Forwarded-Proto https
+    log {
+        output stdout
+        format json
+    }
+
+    import /etc/caddy/lists/whitelist.caddy
+    import /etc/caddy/lists/blacklist.caddy
+
+    handle @wl_ip {
+        log_append decision "allow:whitelist"
+        reverse_proxy wordpress:80 {
+            header_up X-Forwarded-Proto https
+            header_up X-Real-IP {client_ip}
+        }
+    }
+    handle @bl_ip {
+        log_append decision "deny:blacklist_ip"
+        respond "Forbidden" 403
+    }
+    handle @bl_country {
+        log_append decision "deny:country"
+        respond "Forbidden" 403
+    }
+    handle {
+        log_append decision "allow:default"
+        reverse_proxy wordpress:80 {
+            header_up X-Forwarded-Proto https
+            header_up X-Real-IP {client_ip}
+        }
     }
 }
 

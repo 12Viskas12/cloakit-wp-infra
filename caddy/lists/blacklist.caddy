@@ -1,0 +1,2 @@
+@bl_ip client_ip 198.51.100.0/24
+@bl_country header CF-IPCountry XX
