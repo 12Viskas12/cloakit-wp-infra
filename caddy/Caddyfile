@@ -15,6 +15,24 @@ http://{$DOMAIN} {
 
     import /etc/caddy/lists/whitelist.caddy
     import /etc/caddy/lists/blacklist.caddy
+    import /etc/caddy/lists/admin.caddy
+
+    @xmlrpc path /xmlrpc.php
+    handle @xmlrpc {
+        log_append decision "deny:xmlrpc"
+        respond "Forbidden" 403
+    }
+
+    @uploads_php path_regexp ^/wp-content/uploads/.*\.php$
+    handle @uploads_php {
+        log_append decision "deny:uploads_php"
+        respond "Forbidden" 403
+    }
+
+    handle @admin_blocked {
+        log_append decision "deny:admin"
+        respond "Forbidden" 403
+    }
 
     handle @wl_ip {
         log_append decision "allow:whitelist"

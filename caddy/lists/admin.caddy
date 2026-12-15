@@ -1,0 +1,5 @@
+@admin_blocked {
+    path /wp-login.php /wp-admin/*
+    not path /wp-admin/admin-ajax.php
+    not client_ip 176.36.27.42/32 
+}

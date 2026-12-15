@@ -16,7 +16,7 @@ if [ -f "$HOME/.restic-pass" ]; then
   export RESTIC_REPOSITORY=rclone:gdrive:cloakit-backups
   export RESTIC_PASSWORD_FILE=$HOME/.restic-pass
   restic backup "$DIR"
-  restic forget --keep-daily 7 --keep-weekly 4 --prune
+  restic forget --group-by host --keep-daily 7 --keep-weekly 4 --prune
 fi
 
 find backups -mindepth 1 -maxdepth 1 -type d -mtime +14 -exec rm -rf {} +
