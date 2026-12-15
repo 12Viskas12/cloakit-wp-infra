@@ -28,6 +28,8 @@ services:
       WORDPRESS_DB_PASSWORD: ${MYSQL_PASSWORD}
       WORDPRESS_CONFIG_EXTRA: |
         define('DISALLOW_FILE_EDIT', true);
+        define('WP_HOME', 'https://${DOMAIN}');
+        define('WP_SITEURL', 'https://${DOMAIN}');
         if (isset($$_SERVER['HTTP_X_FORWARDED_PROTO']) && $$_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https') { $$_SERVER['HTTPS'] = 'on'; }
         if (!empty($$_SERVER['HTTP_X_REAL_IP'])) { $$_SERVER['REMOTE_ADDR'] = $$_SERVER['HTTP_X_REAL_IP']; }
     volumes:
@@ -48,7 +50,7 @@ services:
     networks: [backend]
 
   cloudflared:
-    image: cloudflare/cloudflared:latest
+    image: cloudflare/cloudflared:2026.12.0
     restart: unless-stopped
     command: tunnel --no-autoupdate run
     environment:
@@ -61,6 +63,8 @@ networks:
 
 volumes:
   db_data:
+    name: cloakit-wp-infra_db_data
   wp_data:
+    name: cloakit-wp-infra_wp_data
   caddy_data:
   caddy_config:
