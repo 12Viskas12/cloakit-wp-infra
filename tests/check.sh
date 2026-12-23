@@ -12,8 +12,8 @@ curl -s -m 3 http://127.0.0.1:80 >/dev/null && bad "direct :80 open" || ok "dire
 (exec 3<>/dev/tcp/127.0.0.1/3306) 2>/dev/null && bad "db :3306 open" || ok "db :3306 closed"
 
 t(){ docker compose exec -T caddy wget -qSO- --header="Host: $D" --header="CF-Connecting-IP: $1" --header="CF-IPCountry: $2" http://localhost 2>&1 | grep -m1 -o 'HTTP/1.1 [0-9]*'; }
-echo "country XX:   $(t 8.8.8.8 XX)   (ожидается 403)"
-echo "country DE:   $(t 8.8.8.8 DE)   (ожидается 200)"
-echo "blacklist ip: $(t 198.51.100.7 DE)   (ожидается 403)"
-echo "whitelist ip: $(t 192.0.2.1 XX)   (ожидается 200)"
+echo "country XX:   $(t 8.8.8.8 XX)   (expected 403)"
+echo "country DE:   $(t 8.8.8.8 DE)   (expected 200)"
+echo "blacklist ip: $(t 198.51.100.7 DE)   (expected 403)"
+echo "whitelist ip: $(t 192.0.2.1 XX)   (expected 200)"
 docker compose logs --tail=20 caddy | grep -o '"decision":"[^"]*"' | sort | uniq -c
